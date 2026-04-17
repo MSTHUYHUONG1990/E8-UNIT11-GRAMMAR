@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TA 8 - Câu gián tiếp</title>
+<style>
+body{font-family:Arial;background:#f0f9ff;margin:0}
+.container{max-width:1000px;margin:auto;padding:20px}
+.card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 6px 15px rgba(0,0,0,.1);margin-bottom:20px}
+h1{text-align:center;color:#2563eb}
+input,button{padding:10px;margin:5px 0;width:100%;border-radius:8px;border:1px solid #ccc}
+button{background:#2563eb;color:#fff;border:none}
+button:hover{background:#1d4ed8}
+.question{margin-bottom:15px;border-bottom:1px solid #ddd;padding:10px}
+.correct{color:green}
+.wrong{color:red}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Trắc nghiệm Câu gián tiếp - Tiếng Anh 8</h1>
+<div id="start" class="card">
+<input id="name" placeholder="Nhập họ tên">
+<input id="class" placeholder="Nhập lớp">
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+<div id="quiz" class="card" style="display:none"></div>
+<div id="result" class="card" style="display:none"></div>
+<div class="card">
+<h3>Bảng kết quả</h3>
+<table id="table"></table>
+<button onclick="clearData()">Xóa bảng</button>
+</div>
+</div>
+<script>
+const questions=[
+["She said: \"I am happy.\"","She said she was happy."],
+["He said: \"I will go to school.\"","He said he would go to school."],
+["They said: \"We are playing.\"","They said they were playing."],
+["Lan said: \"I like English.\"","Lan said she liked English."],
+["Nam said: \"I can swim.\"","Nam said he could swim."],
+["She said: \"I have finished my work.\"","She said she had finished her work."],
+["He said: \"I am studying.\"","He said he was studying."],
+["They said: \"We will travel.\"","They said they would travel."],
+["Mai said: \"I enjoy music.\"","Mai said she enjoyed music."],
+["He said: \"I must finish it.\"","He said he had to finish it."],
+["She said: \"I am tired.\"","She said she was tired."],
+["They said: \"We love football.\"","They said they loved football."],
+["Nam said: \"I go to school.\"","Nam said he went to school."],
+["Lan said: \"I am reading.\"","Lan said she was reading."],
+["He said: \"I will help you.\"","He said he would help me."],
+["She said: \"I like coffee.\"","She said she liked coffee."],
+["They said: \"We are busy.\"","They said they were busy."],
+["He said: \"I do homework.\"","He said he did homework."],
+["Mai said: \"I am cooking.\"","Mai said she was cooking."],
+["She said: \"I will visit you.\"","She said she would visit me."]
+];
+
+let answers=[];
+
+function startQuiz(){
+let name=document.getElementById("name").value;
+let cls=document.getElementById("class").value;
+if(!name||!cls){alert("Nhập đủ thông tin");return}
+document.getElementById("start").style.display="none";
+document.getElementById("quiz").style.display="block";
+renderQuiz();
+}
+
+function renderQuiz(){
+let html="";
+for(let i=0;i<20;i++){
+let correct=questions[i][1];
+let opts=[correct,"Sai 1","Sai 2","Sai 3"];
+opts.sort(()=>Math.random()-0.5);
+answers[i]=opts.indexOf(correct);
+html+=`<div class='question'><b>${i+1}. ${questions[i][0]}</b><br>`;
+opts.forEach((o,j)=>{
+html+=`<label><input type='radio' name='q${i}' value='${j}'> ${o}</label><br>`;
+});
+html+="</div>";
+}
+html+="<button onclick='submitQuiz()'>Nộp bài</button> <button onclick='location.reload()'>Làm lại</button>";
+document.getElementById("quiz").innerHTML=html;
+}
+
+function submitQuiz(){
+let correct=0; let detail="";
+for(let i=0;i<20;i++){
+let q=document.querySelector(`input[name=q${i}]:checked`);
+if(q && q.value==answers[i]){
+correct++;
+detail+=`<p class='correct'>Câu ${i+1}: Đúng</p>`;
+}else{
+detail+=`<p class='wrong'>Câu ${i+1}: Sai (Đáp án: ${questions[i][1]})</p>`;
+}
+}
+let score=(correct/20*10).toFixed(2);
+let res=`<h3>Kết quả</h3><p>Đúng: ${correct}/20</p><p>Điểm: ${score}</p>${detail}`;
+document.getElementById("result").innerHTML=res;
+document.getElementById("result").style.display="block";
+saveResult(correct,score);
+loadTable();
+}
+
+function saveResult(c,s){
+let data=JSON.parse(localStorage.getItem("reported8")||"[]");
+data.push({name:document.getElementById("name").value,class:document.getElementById("class").value,correct:c,score:s,time:new Date().toLocaleString()});
+localStorage.setItem("reported8",JSON.stringify(data));
+}
+
+function loadTable(){
+let data=JSON.parse(localStorage.getItem("reported8")||"[]");
+let html="<tr><th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th></tr>";
+data.forEach((d,i)=>{
+html+=`<tr><td>${i+1}</td><td>${d.name}</td><td>${d.class}</td><td>${d.correct}</td><td>${d.score}</td><td>${d.time}</td></tr>`;
+});
+document.getElementById("table").innerHTML=html;
+}
+
+function clearData(){localStorage.removeItem("reported8");loadTable();}
+
+loadTable();
+</script>
+</body>
+</html>
